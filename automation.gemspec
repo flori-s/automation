@@ -3,10 +3,10 @@
 require_relative "lib/automation/version"
 
 Gem::Specification.new do |spec|
-  spec.name        = "automation"
+  spec.name        = "rails-automation"
   spec.version     = Automation::VERSION
   spec.authors     = ["Floris Christiaansen"]
-  spec.email       = ["floris@example.com"]
+  spec.email       = ["florissjef@gmail.com"]
   spec.homepage    = "https://github.com/flori-s/automation"
   spec.summary     = "Time-based automation rules for Rails"
   spec.description = "Mountable Rails engine for JSON automation rules, relative-date scheduling, a DB-backed job sweep, and an ops dashboard."

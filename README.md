@@ -8,7 +8,7 @@ Requires **Ruby >= 3.0** and **Rails >= 6.1**.
 
 ```ruby
 # Gemfile
-gem "automation", github: "flori-s/automation"
+gem "rails-automation"
 ```
 
 ```bash

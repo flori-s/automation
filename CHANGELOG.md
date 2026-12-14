@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [0.1.1]
 
+### Changed
+
+- Published gem name is `rails-automation` (`automation` is already taken on RubyGems). The Ruby namespace stays `Automation`.
+
 ### Fixed
 
 - Stop appending the gem `db/migrate` path so `rails automation:install:migrations` does not raise `DuplicateMigrationNameError`
