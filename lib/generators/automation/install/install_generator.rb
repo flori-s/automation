@@ -24,7 +24,9 @@ module Automation
             1. rails automation:install:migrations && rails db:migrate
             2. Review config/initializers/automation.rb
             3. include Automation::Automatable on models you want scheduled
-            4. Schedule: * * * * * cd /app && bin/rails automation:sweep
+            4. include Automation::Ruleable on settings models that own a rule
+            5. Import JSON once, then Ruleable updates the rule on save
+            6. Schedule: * * * * * cd /app && bin/rails automation:sweep
 
         MSG
       end

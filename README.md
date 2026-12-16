@@ -25,7 +25,7 @@ Mount (also added by the installer):
 mount Automation::Engine => "/automation"
 ```
 
-Opt a model in:
+Opt a model in (`Automatable` schedules jobs on the record; `Ruleable` updates a rule when settings are saved):
 
 ```ruby
 class Identification < ApplicationRecord
@@ -83,8 +83,28 @@ Schedule one cron entry:
 }
 ```
 
-Import from the rules dashboard or:
+JSON is a one-time import (seed). After that, update the rule row directly — do not re-read the file.
 
 ```ruby
-Automation::RuleImporter.new(JSON.parse(File.read("rule.json"))).process
+Automation::RuleImporter.new(JSON.parse(File.read("automations/identification_expiry.json"))).process
+
+# later, when settings change:
+Automation::RuleImporter.update("identification_expiry", enabled: true, trigger: { offset: { days: -14 } })
 ```
+
+Settings models can own a rule, same pattern as `Automatable`:
+
+```ruby
+class IdentificationExpiryConfig < ApplicationRecord
+  include Automation::Ruleable
+
+  automation_rule "identification_expiry" do |record|
+    {
+      enabled: record.enabled?,
+      trigger: { "offset" => { "days" => -record.advance_days } }
+    }
+  end
+end
+```
+
+`after_commit` calls `RuleImporter.update`. Offset/action hashes are merged into the existing rule so the JSON preset (anchor, service, …) stays.

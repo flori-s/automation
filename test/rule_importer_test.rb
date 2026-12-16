@@ -46,4 +46,23 @@ class RuleImporterTest < ActiveSupport::TestCase
     assert_equal "Sample rule renamed", rule.name
     assert_equal(-14, rule.trigger.with_indifferent_access.dig("offset", "days"))
   end
+
+  test "update changes the rule without reading json" do
+    Automation::RuleImporter.new(sample_json).process
+
+    rule = Automation::RuleImporter.update(
+      "sample_rule",
+      enabled: false,
+      trigger: { offset: { days: -7 } }
+    )
+
+    assert_equal false, rule.enabled
+    assert_equal "relative_date", rule.trigger.with_indifferent_access["type"]
+    assert_equal "expires_on", rule.trigger.with_indifferent_access["anchor"]
+    assert_equal(-7, rule.trigger.with_indifferent_access.dig("offset", "days"))
+  end
+
+  test "update is a no-op when the rule is missing" do
+    assert_nil Automation::RuleImporter.update("missing", enabled: false)
+  end
 end

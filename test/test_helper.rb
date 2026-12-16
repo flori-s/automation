@@ -17,6 +17,12 @@ ActiveRecord::Schema.define do
     t.boolean :active, null: false, default: true
     t.timestamps
   end
+
+  create_table :widget_settings, force: true do |t|
+    t.boolean :enabled, null: false, default: false
+    t.integer :advance_days, null: false, default: 30
+    t.timestamps
+  end
 end
 
 require "rails/test_help"
@@ -34,6 +40,7 @@ module ActiveSupport
       Automation::Job.delete_all
       Automation::Rule.delete_all
       Widget.delete_all
+      WidgetSetting.delete_all
     end
   end
 end
