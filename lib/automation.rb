@@ -1,5 +1,6 @@
 # frozen_string_literal: true
 
+require "logger"
 require "automation/version"
 require "automation/config"
 require "automation/engine"
@@ -24,6 +25,14 @@ module Automation
 
     def report_error(message, error = nil)
       config.report_error(message, error)
+    end
+
+    def logger
+      if defined?(Rails) && Rails.respond_to?(:logger) && Rails.logger
+        Rails.logger
+      else
+        @logger ||= Logger.new($stdout)
+      end
     end
   end
 end

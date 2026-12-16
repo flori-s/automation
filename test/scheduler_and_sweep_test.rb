@@ -27,6 +27,18 @@ class SchedulerAndSweepTest < ActiveSupport::TestCase
     Automation::Job.where(target: widget)
   end
 
+  def capture_logs
+    io = StringIO.new
+    logger = Logger.new(io)
+    logger.formatter = ->(_severity, _time, _progname, msg) { "#{msg}\n" }
+    previous = Rails.logger
+    Rails.logger = logger
+    yield
+    io.string
+  ensure
+    Rails.logger = previous
+  end
+
   test "schedules a job 30 days before the anchor date" do
     rule = create_rule
     expires_on = Date.current + 60
@@ -57,6 +69,57 @@ class SchedulerAndSweepTest < ActiveSupport::TestCase
     Automation::Sweep.call
 
     assert_equal [widget.id], WidgetReminder.calls
+    assert jobs_for(widget).first.completed?
+  end
+
+  test "sweep logs due jobs and completed outcomes" do
+    create_rule
+    widget = Widget.create!(expires_on: Date.current + 10, active: true)
+    job = jobs_for(widget).pending.first
+    logs = capture_logs { Automation::Sweep.call(tenant: "acme") }
+
+    assert_match "[Automation::Sweep tenant=acme] start", logs
+    assert_match "[Automation::Sweep tenant=acme] due_jobs=1", logs
+    assert_match(
+      "[Automation::Executor] job=#{job.id} rule=widget_expiry target=Widget##{widget.id} completed",
+      logs
+    )
+    assert_match(/\[Automation::Sweep tenant=acme\] done due_jobs=1 elapsed_ms=\d+/, logs)
+  end
+
+  test "sweep logs when there is nothing due" do
+    logs = capture_logs { Automation::Sweep.call }
+
+    assert_match "[Automation::Sweep] start", logs
+    assert_match "[Automation::Sweep] due_jobs=0", logs
+    refute_match "released_stale_claims", logs
+  end
+
+  test "sweep logs cancel reason when cancel conditions match" do
+    create_rule
+    widget = Widget.create!(expires_on: Date.current + 10, active: true)
+    job = jobs_for(widget).pending.first
+    widget.update_columns(active: false)
+
+    logs = capture_logs { Automation::Sweep.call }
+
+    assert job.reload.cancelled?
+    assert_empty WidgetReminder.calls
+    assert_match(
+      "[Automation::Executor] job=#{job.id} rule=widget_expiry target=Widget##{widget.id} cancelled reason=cancel_conditions",
+      logs
+    )
+  end
+
+  test "sweep logs released stale claims then runs the job" do
+    create_rule
+    widget = Widget.create!(expires_on: Date.current + 10, active: true)
+    job = jobs_for(widget).pending.first
+    job.update_columns(status: "running", updated_at: 2.hours.ago)
+
+    logs = capture_logs { Automation::Sweep.call }
+
+    assert_match "[Automation::Sweep] released_stale_claims=1", logs
     assert jobs_for(widget).first.completed?
   end
 

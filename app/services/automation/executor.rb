@@ -17,14 +17,16 @@ module Automation
 
       record = job.target
       rule = job.rule
-      if record.nil? || rule.nil? || !rule.enabled? || skip?(rule, record)
+      if (reason = cancel_reason(record, rule))
         job.update!(status: "cancelled")
+        log "cancelled reason=#{reason}"
         return
       end
 
       context = Automation::Context.new(record: record, rule: rule, job: job)
       Automation::Action.dispatch(rule.action, context)
       job.update!(status: "completed", executed_at: Time.current, error_message: nil)
+      log "completed"
     rescue StandardError => e
       fail_job(e)
     end
@@ -33,9 +35,16 @@ module Automation
 
     attr_reader :job
 
-    def skip?(rule, record)
+    def cancel_reason(record, rule)
+      return "missing_target" if record.nil?
+      return "missing_rule" if rule.nil?
+      return "rule_disabled" unless rule.enabled?
+      return "cancel_conditions" if FieldMatch.matches?(record, rule.cancel_conditions)
+
       trigger = Automation::Trigger.for(rule.trigger)
-      FieldMatch.matches?(record, rule.cancel_conditions) || !trigger.conditions_met?(record)
+      return "trigger_conditions" unless trigger.conditions_met?(record)
+
+      nil
     end
 
     def fail_job(error)
@@ -46,7 +55,16 @@ module Automation
         attempts: attempts,
         error_message: error.message.to_s.truncate(10_000)
       )
+      log "failed attempts=#{attempts} status=#{status} error=#{error.class}: #{error.message}", level: :error
       Automation.report_error("Automation job #{job.id} failed", error)
+    end
+
+    def log(message, level: :info)
+      Automation.logger.public_send(level, "#{prefix} #{message}")
+    end
+
+    def prefix
+      "[Automation::Executor] job=#{job.id} rule=#{job.rule&.key} target=#{job.target_type}##{job.target_id}"
     end
   end
 end
