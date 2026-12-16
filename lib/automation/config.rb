@@ -30,12 +30,14 @@ module Automation
     def each_tenant
       names = resolve_tenant_names
       if names.empty?
+        Automation.log("[Automation::Sweep] tenants=current")
         yield nil
         return
       end
 
       raise ArgumentError, "Automation tenant_switch is required when tenant_names is set" if tenant_switch.nil?
 
+      Automation.log("[Automation::Sweep] tenants=#{names.size}")
       names.each do |tenant|
         tenant_switch.call(tenant) { yield tenant }
       rescue StandardError => e
@@ -60,6 +62,7 @@ module Automation
     end
 
     def report_tenant_error(error, tenant)
+      Automation.log("[Automation::Sweep] tenant=#{tenant} failed #{error.class}: #{error.message}", level: :error)
       if on_tenant_error
         on_tenant_error.call(error, tenant)
       else

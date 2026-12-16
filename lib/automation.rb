@@ -1,8 +1,8 @@
 # frozen_string_literal: true
 
-require "logger"
 require "automation/version"
 require "automation/config"
+require "automation/logger"
 require "automation/engine"
 
 module Automation
@@ -17,6 +17,7 @@ module Automation
 
     def reset_config!
       @config = Config.new
+      @logger = nil
     end
 
     def each_tenant(&block)
@@ -27,12 +28,24 @@ module Automation
       config.report_error(message, error)
     end
 
+    def log_path
+      Automation::Logger.log_path
+    end
+
     def logger
-      if defined?(Rails) && Rails.respond_to?(:logger) && Rails.logger
-        Rails.logger
-      else
-        @logger ||= Logger.new($stdout)
-      end
+      @logger ||= Automation::Logger.build
+    end
+
+    def logger=(value)
+      @logger = value
+    end
+
+    def log(message, level: :info)
+      logger.public_send(level, message)
+      return if defined?(Rails) && Rails.env.test?
+
+      $stdout.puts(message)
+      $stdout.flush
     end
   end
 end

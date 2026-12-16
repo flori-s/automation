@@ -5,6 +5,13 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.1.5]
+
+### Changed
+
+- Sweep logs go to `log/rails-automation_<RAILS_ENV>.log` (and stdout) instead of `log/development.log` / `log/production.log`
+- Tenant switch failures are written to that log even when `on_tenant_error` is set
+
 ## [0.1.4]
 
 ### Added

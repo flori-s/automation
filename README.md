@@ -61,6 +61,8 @@ Schedule one cron entry:
 * * * * * cd /app && bin/rails automation:sweep
 ```
 
+Sweep logs to `log/rails-automation_<RAILS_ENV>.log` (for example `log/rails-automation_development.log`) and to stdout.
+
 ## Rule JSON
 
 ```json

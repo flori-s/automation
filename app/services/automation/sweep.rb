@@ -50,7 +50,7 @@ module Automation
     end
 
     def log(message, level: :info)
-      Automation.logger.public_send(level, "#{prefix} #{message}")
+      Automation.log("#{prefix} #{message}", level: level)
     end
 
     def prefix

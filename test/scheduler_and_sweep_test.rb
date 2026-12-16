@@ -31,12 +31,12 @@ class SchedulerAndSweepTest < ActiveSupport::TestCase
     io = StringIO.new
     logger = Logger.new(io)
     logger.formatter = ->(_severity, _time, _progname, msg) { "#{msg}\n" }
-    previous = Rails.logger
-    Rails.logger = logger
+    previous = Automation.logger
+    Automation.logger = logger
     yield
     io.string
   ensure
-    Rails.logger = previous
+    Automation.logger = previous
   end
 
   test "schedules a job 30 days before the anchor date" do
@@ -121,6 +121,12 @@ class SchedulerAndSweepTest < ActiveSupport::TestCase
 
     assert_match "[Automation::Sweep] released_stale_claims=1", logs
     assert jobs_for(widget).first.completed?
+  end
+
+  test "log path is rails-automation_<env>.log" do
+    expected = Rails.root.join("log", "rails-automation_test.log").to_s
+    assert_equal expected, Automation::Logger.log_path
+    assert_equal expected, Automation.log_path
   end
 
   test "on_error is used instead of a hardcoded reporter" do
