@@ -11,4 +11,5 @@ Rails.application.configure do
   config.action_controller.allow_forgery_protection = false
   config.active_support.deprecation = :stderr
   config.active_record.migration_error = false
+  config.active_job.queue_adapter = :test
 end

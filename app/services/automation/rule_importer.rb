@@ -36,7 +36,7 @@ module Automation
     def self.sync_targets(rule)
       klass = rule.target_type.safe_constantize
       if rule.enabled? && klass
-        klass.find_each { |record| Automation::Scheduler.sync(record) }
+        SyncTargetsJob.perform_later(rule.id)
       else
         Job.pending.where(automation_rule_id: rule.id).update_all(status: "cancelled", updated_at: Time.current)
       end

@@ -108,3 +108,5 @@ end
 ```
 
 `after_commit` calls `RuleImporter.update`. Offset/action hashes are merged into the existing rule so the JSON preset (anchor, service, …) stays.
+
+Enabling a rule (or changing its offset) does **not** walk the whole table in that request. It enqueues `Automation::SyncTargetsJob`, which schedules in batches and, for `relative_date`, only rows whose anchor date is today or later. Disabling still cancels pending jobs with one `UPDATE`. Tune with `config.sync_batch_size` (default 500) and `config.sync_queue` (default `"automation_sync"`).

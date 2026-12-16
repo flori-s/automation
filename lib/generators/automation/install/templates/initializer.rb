@@ -13,4 +13,8 @@ Automation.configure do |config|
 
   # Error reporter (Rollbar, Sentry, …). Defaults to Rails.logger.
   # config.on_error = ->(message, error) { Rollbar.error(message, error) }
+
+  # Enabling a rule schedules matching records in the background.
+  # config.sync_batch_size = 500
+  # config.sync_queue = "automation_sync"
 end

@@ -16,6 +16,17 @@ module Automation
     # Callable invoked on runtime errors: on_error.call(message, error)
     attr_accessor :on_error
 
+    # How many target records to schedule per SyncTargetsJob. Default 500.
+    attr_accessor :sync_batch_size
+
+    # ActiveJob queue for SyncTargetsJob. Default "automation_sync".
+    attr_accessor :sync_queue
+
+    def initialize
+      @sync_batch_size = 500
+      @sync_queue = "automation_sync"
+    end
+
     def each_tenant
       names = resolve_tenant_names
       if names.empty?

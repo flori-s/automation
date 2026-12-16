@@ -2,8 +2,8 @@
 
 module Automation
   class Scheduler
-    def self.sync(record)
-      new(record).sync
+    def self.sync(record, rule: nil)
+      new(record).sync(rule: rule)
     end
 
     def self.cancel(record)
@@ -15,10 +15,9 @@ module Automation
       @record = record
     end
 
-    def sync
-      Rule.enabled.where(target_type: record.class.name).find_each do |rule|
-        sync_rule(rule)
-      end
+    def sync(rule: nil)
+      rules = rule ? Array(rule) : Rule.enabled.where(target_type: record.class.name)
+      rules.each { |current_rule| sync_rule(current_rule) }
     end
 
     private

@@ -37,6 +37,14 @@ module Automation
         "#{rule.id}:#{record.class.name}:#{record.id}:#{stamp}"
       end
 
+      # Only rows whose anchor is today or later are schedulable.
+      def candidate_scope(klass)
+        column = config.fetch(:anchor).to_s
+        return klass.none unless klass.column_names.include?(column)
+
+        klass.where(klass.arel_table[column].gteq(Date.current))
+      end
+
       private
 
       attr_reader :config
